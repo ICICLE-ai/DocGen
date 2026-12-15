@@ -361,7 +361,7 @@ function sections(body, isBoundary) {
 //   1. after the first Diátaxis heading, every heading at that level (or above) is also a
 //      Diátaxis heading, so no "## License" after "## Reference";
 //   2. at least two different Diátaxis sections, or they are top-level "#" headings (the
-//      ICICLE / DocGen template puts them at H1, and may include just one).
+//      DocGen README template puts them at H1, and may include just one).
 export function looksLikeTemplate(body) {
   const heads = linesWithFence(body)
     .filter((l) => !l.fenced)

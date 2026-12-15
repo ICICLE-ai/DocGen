@@ -106,8 +106,7 @@ to the project website", or "no headings: suggest docgen-readme in the source re
 ## Finish
 
 End with the **run summary** from AGENTS.md ("Run summary"), including how many sections
-you classified in how many repos and how many remain. Report AI usage only if your tool
-shows exact figures (never estimated).
+you classified in how many repos and how many remain.
 
 ## Keeping mappings current
 

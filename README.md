@@ -1,3 +1,8 @@
+<!--
+This is DocGen's own README. A hub created from this template gets its own README
+(skills/docgen-setup/templates/HUB-README.md) and does not keep CITATION.cff:
+DocGen's citation, authors and funding line describe DocGen, not the hub.
+-->
 <div align="center" style="text-align: center;">
 
 <h1 align="center" style="text-align: center;"><img src="site/static/img/docgen-logo.svg" alt="DocGen logo" width="36" height="36" align="absmiddle" style="vertical-align: middle;" /> DocGen</h1>
@@ -22,24 +27,21 @@ Any GitHub organization or user can create their own DocGen hub from this templa
 
 ### Citation
 
-DocGen builds on the design of the ICICLE AI Training Catalog. If you use DocGen, please cite (also available from GitHub's **Cite this repository** button, via [`CITATION.cff`](CITATION.cff)):
+This citation is for DocGen itself. Hubs made from DocGen don't carry it as their own (see [what a hub keeps](#publish-docgen-as-a-template-then-create-hubs-from-it)). If you use DocGen, please cite it (also available from GitHub's **Cite this repository** button, via [`CITATION.cff`](CITATION.cff)):
 
-> Amit Vyas, Carlos Guzman, Neelima Savardekar, Mary Thomas, Michelle Miller, Alfonzo Morales, Joe Stubbs, Christian Garcia, and Beth Plale. 2026. **A Documentation Catalog for the AI Ecosystem: Design of the ICICLE AI Training Catalog.** *Journal of Computational Science Education* 17, 2 (November 2026), 39–45. [https://doi.org/10.22369/issn.2153-4136/17/2/7](https://doi.org/10.22369/issn.2153-4136/17/2/7)
+> Amit Vyas. 2026. **DocGen** (version 0.1.0) [Computer software]. [https://github.com/ICICLE-ai/DocGen](https://github.com/ICICLE-ai/DocGen)
 
 <details>
 <summary><b>BibTeX</b></summary>
 
 ```bibtex
-@article{vyas2026documentation,
-  title   = {A Documentation Catalog for the {AI} Ecosystem: Design of the {ICICLE} {AI} Training Catalog},
-  author  = {Vyas, Amit and Guzman, Carlos and Savardekar, Neelima and Thomas, Mary and Miller, Michelle and Morales, Alfonzo and Stubbs, Joe and Garcia, Christian and Plale, Beth},
-  journal = {Journal of Computational Science Education},
-  volume  = {17},
-  number  = {2},
-  pages   = {39--45},
+@software{vyas2026docgen,
+  author  = {Vyas, Amit},
+  title   = {DocGen},
+  version = {0.1.0},
   year    = {2026},
-  month   = nov,
-  doi     = {10.22369/issn.2153-4136/17/2/7}
+  url     = {https://github.com/ICICLE-ai/DocGen},
+  license = {MIT}
 }
 ```
 
@@ -66,7 +68,7 @@ DocGen stands on the shoulders of these open-source projects and ideas:
 - **[js-yaml](https://github.com/nodeca/js-yaml)**, for reading YAML OpenAPI specs.
 - **[vercel-labs/skills](https://github.com/vercel-labs/skills)** and the **[Agent Skills](https://agentskills.io)** format, for skill installation across agents.
 - **[Shields.io](https://shields.io/)**, for the badges.
-- **[The ICICLE AI Training Catalog Paper](https://doi.org/10.22369/issn.2153-4136/17/2/7)** and the ICICLE README standard, which inspired DocGen's skill-driven workflow and its README template.
+- **[The ICICLE AI Training Catalog](https://icicle-ai.github.io/training-catalog/)** and the ICICLE README standard, which inspired DocGen's skill-driven workflow and its README template.
 
 <!-- Please include other funding sources above this line. -->
 
@@ -314,6 +316,18 @@ gh api -X POST repos/<org>/<hub>/pages -f build_type=workflow   # enable Pages (
 
 Then configure it (ask your agent *"set up DocGen for the <org> org"*, or edit `docgen.config.json`), build and check locally, and push. The site appears at `https://<org>.github.io/<hub>/`. A personal hub works the same way under your account (`gh repo create my-docs --template ICICLE-ai/DocGen --public --clone`).
 
+**What a hub keeps from DocGen, and what it doesn't.** The engine is MIT-licensed, so anyone may reuse it:
+
+| File | In a new hub |
+|---|---|
+| `LICENSE` | **Kept unchanged.** MIT requires the copyright notice to stay with the code |
+| `README.md` | **Replaced** with the hub's own README (`skills/docgen-setup/templates/HUB-README.md`). Its *Acknowledgements* section credits DocGen |
+| `CITATION.cff` | **Deleted.** It cites DocGen's paper, and GitHub would show that as the hub's *Cite this repository* |
+| DocGen's citation, authors, NSF/ICICLE funding line, `Tags:` line, logo | **Never copied** into the hub's config, footer or README, nor into source READMEs |
+| Site footer | Says *Generated from GitHub with DocGen*, linking here |
+
+`docgen-setup` does this when it creates a hub, and `docgen-update` never brings DocGen's README or `CITATION.cff` back. `npm run doctor` warns if either is still in a hub. For hubs made with `gh repo create --template` by hand, run `rm CITATION.cff` and replace the README yourself.
+
 > Test under a temporary name first. Don't overwrite an existing `<org>.github.io` site. A new hub inherits none of the template's settings or rules; see [Protect the template repository](#protect-the-template-repository-maintainers).
 
 ## Protect the template repository (maintainers)
@@ -451,7 +465,7 @@ The simplest protection is the one DocGen is built around: there is no secret fi
 | `docgen-deploy` | `skills/docgen-deploy/` | GitHub repo, Pages settings |
 | `docgen-readme` | `skills/docgen-readme/` | a *source* repo's `README.md` |
 
-**Run summary.** Every skill ends with a short summary: repos and pages built, sections classified, GitHub API calls used and left, test, link and scan results, what changed and whether it was pushed. It also shows the AI's token usage when the agent can see it. Most agents can't see their own token count, so instead of guessing, the summary names where to check it: `/cost` or `/usage` in Claude Code, `/status` in Codex CLI, `/stats` in Gemini CLI, or the account usage page in Cursor and Copilot.
+**Run summary.** Every skill ends with a short summary: repos and pages built, sections classified, GitHub API calls used and left, test, link and scan results, what changed and whether it was pushed.
 
 ## Commands
 
@@ -523,6 +537,8 @@ Categories: `overview`, `tutorials`, `how-to`, `reference`, `explanation`, `omit
 | Heading | *Welcome to the Official Documentation Hub for \<name\>* | `site.heroTitle` → `site.name` → GitHub display name → repo title |
 | Banner text | Under the heading | `site.description` → GitHub description → `site.tagline` |
 | Banner image | Optional background | `branding.banner` |
+| Buttons | *Browse the documentation* · *Explore the APIs* (if any) · *Browse by tag*. No project list, to keep it uncluttered | automatic |
+| Cards | One row: Tutorials · How-to guides · Reference · Explanation, a line each on what they hold | automatic |
 | Navbar | Logo · **Documentation** · **APIs** (if any) · Tags · GitHub · search | automatic |
 | Footer (centered) | Links · *© \<build year\> \<holder\>. All rights reserved.* · your line · last built date | `site.copyrightHolder`, `site.footer` |
 
@@ -552,7 +568,6 @@ Every page shows **Last updated**, the date its *content* last changed upstream 
 | API reference and explorer | Last commit that touched **that spec file** at that release |
 | Older version folders | The date as of that release (v1 keeps its older date) |
 | Index pages (*All APIs*, folder indexes) | Build date |
-| Home page project cards | "Updated" date of each project's latest version |
 | Footer | "Last built" date of the whole site |
 
 Turn the dates off with `content.lastUpdated: false`.
@@ -568,8 +583,8 @@ site/docs/                      site/apis/  (only if a repo has an OpenAPI/Swagg
 │   ├── overview.md                 ├── reference.md   ← static, searchable
 │   └── how-to.md                   └── explorer.mdx   ← interactive
 └── gadget/
-    ├── v2.1.0/  (latest)  overview · tutorials · reference · explanation
-    └── v1.4.2/
+    ├── v2.1.0/  "Overview · v2.1.0 (latest)" + tutorials · reference · explanation
+    └── v1.4.2/  "Overview · v1.4.2" + whatever that release's README provides
 ```
 
 Every hub also publishes `sitemap.xml`, `robots.txt`, `llms.txt`, `llms-full.txt`, a `.md` copy of every page, and schema.org JSON-LD.
@@ -699,6 +714,55 @@ This README follows the template, so DocGen would publish it without any mapping
 | Sections too short for their own page | e.g. a 2-line "Installation". They stay on Overview by design |
 | Only "about the project" sections | License, contributing, contact: Overview is the right place |
 | Diátaxis splitting turned off | `content.diataxis: "off"` in the config |
+
+## How each project is structured
+
+Every repo becomes one **project** in the hub. A project always has an **Overview**. It gets Tutorials, How-to guides, Reference and Explanation pages only when its README has content for them, from the template headings, from `docgen.mapping.json` (decisions made with `docgen-map`), or from the heading rules.
+
+**Overview is the default.** If neither the template, nor the mapping, nor the rules (nor the AI in `docgen-map`) can place a section in a Diátaxis category, it stays on Overview. Nothing is dropped and nothing is invented.
+
+**One Overview per release.** A repo without GitHub releases has one Overview. A repo with releases gets one folder per release, and each folder has its own **Overview · \<version\>** with that release's own Diátaxis pages. Each release is split on its own: v2 may have Tutorials and Reference while v1 has only an Overview. The newest release is marked *(latest)* and opens first.
+
+```mermaid
+flowchart TD
+    HUB["Documentation hub"] --> A["Project: widget<br/>(no releases)"]
+    HUB --> B["Project: gadget<br/>(has releases)"]
+
+    A --> AO["Overview 🏷"]
+    AO --> AT["Tutorials 🏷"]
+    AO --> AH["How-to guides 🏷"]
+
+    B --> B2["Overview · v2.1.0 (latest) 🏷"]
+    B --> B1["Overview · v1.4.2"]
+    B2 --> B2T["Tutorials 🏷"]
+    B2 --> B2R["Reference 🏷"]
+    B2 --> B2E["Explanation 🏷"]
+    B1 --> B1H["How-to guides"]
+
+    classDef ov fill:#dbeafe,stroke:#2563eb,color:#0f172a
+    class AO,B2,B1 ov
+```
+
+*Blue: Overview pages. 🏷: carries the project's tags (every page of the latest or only version; older releases have none). Each Diátaxis page appears only when that README (at that release) has content for it.*
+
+How a single README section finds its page:
+
+```mermaid
+flowchart LR
+    S["README section"] --> T{"Template heading?<br/># Tutorials, # Reference…"}
+    T -- yes --> P["That Diátaxis page"]
+    T -- no --> M{"In docgen.mapping.json?<br/>(docgen-map, approved)"}
+    M -- yes --> P
+    M -- no --> R{"Heading rule matches?"}
+    R -- yes --> P
+    R -- no --> O["Overview<br/>(default)"]
+```
+
+**What the Overview holds.** The project's description and the most important facts: a link back to the GitHub repo, a license badge and link, the version, and the README's License, Acknowledgements, References / Citation, Contributing and issue-reporting sections. If an API spec was found, it also links to the API reference.
+
+**Tags are on every page of the latest version.** A project's tags (from the README's `Tags:` line and, if enabled, its GitHub topics) go on its Overview, Tutorials, How-to, Reference and Explanation pages of the latest version. Every page title names its project (*widget: How-to guides*), so a tag page lists each matching project with its pages side by side: *widget*, *widget: How-to guides*, *widget: Tutorials*. Older releases and API pages carry no tags, so a project never appears twice for the same page kind. The Previous / Next buttons at the bottom of a page use the same project-named titles.
+
+**The home page stays short.** It uses the default Docusaurus hero (brand colour) with the hub heading, a line of text and buttons (*Browse the documentation*, *Explore the APIs*, *Browse by tag*), then one row of four cards explaining the Diátaxis page kinds. The full project list is on **Documentation → All projects** and in the sidebar.
 
 ## The Diátaxis categories
 

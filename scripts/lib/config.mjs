@@ -4,6 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { execFileSync } from 'node:child_process';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const SITE_DIR = path.join(ROOT, 'site');
@@ -79,6 +80,22 @@ export function parseRepoRef(value) {
   const s = String(value || '').trim().replace(/\.git$/, '');
   const m = s.match(/^(?:https?:\/\/github\.com\/)?([A-Za-z0-9-]+)\/([A-Za-z0-9._-]+)(?:\/.*)?$/);
   return m ? { owner: m[1], name: m[2] } : null;
+}
+
+// "https://github.com/o/r(.git)", "git@github.com:o/r.git", "ssh://git@github.com/o/r" -> { owner, name }
+export function parseGitRemote(url) {
+  const m = String(url || '').trim().match(/github\.com[:/]([A-Za-z0-9-]+)\/([A-Za-z0-9._-]+?)(?:\.git)?\/?$/);
+  return m ? { owner: m[1], name: m[2] } : null;
+}
+
+// The GitHub repo of the local clone's `origin` remote (https or ssh form), or null.
+// Lets local runs know "this site's own repo" the way CI does via GITHUB_REPOSITORY.
+export function gitOriginRepo(root = ROOT) {
+  try {
+    return parseGitRemote(execFileSync('git', ['-C', root, 'config', '--get', 'remote.origin.url'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }));
+  } catch {
+    return null;
+  }
 }
 
 // "acme", "https://github.com/acme" -> "acme"

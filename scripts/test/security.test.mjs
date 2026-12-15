@@ -100,7 +100,7 @@ test('template detection needs real evidence', () => {
   // A normal README that merely has one "## Reference" heading is NOT a template.
   assert.equal(looksLikeTemplate(md('## Installation', L, '## Usage', L, '## Reference', L, '## License', 'MIT')), false);
   assert.equal(looksLikeTemplate(md('## Installation', L, '## Reference', L)), false);
-  // ICICLE / DocGen template: Diátaxis sections at H1, metadata as H2 before them.
+  // DocGen README template: Diátaxis sections at H1, metadata as H2 before them.
   assert.equal(looksLikeTemplate(md('## References', 'x', '---', '# Tutorials', L, '---', '# Explanation', L)), true);
   assert.equal(looksLikeTemplate(md('## License', 'MIT', '# Tutorials', L)), true);
   assert.equal(looksLikeTemplate(md('## Tutorials', L, '## Reference', L)), true);

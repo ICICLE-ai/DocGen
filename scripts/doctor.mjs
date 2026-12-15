@@ -9,7 +9,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { ROOT, loadConfig, parseRepoRef, parseOwnerRef, describeSource } from './lib/config.mjs';
+import { ROOT, loadConfig, parseRepoRef, parseOwnerRef, describeSource, gitOriginRepo } from './lib/config.mjs';
 import { GitHub } from './lib/github.mjs';
 
 const online = process.argv.includes('--online');
@@ -63,6 +63,18 @@ try {
 if (cfg && !cfg.errors.length) {
   const b = cfg.branding;
   ok('Branding', `logo: ${b.logo || 'default'}, favicon: ${b.favicon || (b.logo ? 'same as logo' : 'default')}, colour: ${b.primaryColor}`);
+}
+
+// DocGen's own identity files (citation, README) don't belong in a hub made from it.
+// Skipped in the DocGen repository itself (origin = ICICLE-ai/DocGen).
+const origin = gitOriginRepo();
+if (!(origin && `${origin.owner}/${origin.name}`.toLowerCase() === 'icicle-ai/docgen')) {
+  const read = (f) => (fs.existsSync(path.join(ROOT, f)) ? fs.readFileSync(path.join(ROOT, f), 'utf8') : '');
+  const left = [];
+  if (/ICICLE-ai\/DocGen/i.test(read('CITATION.cff'))) left.push('CITATION.cff (GitHub would offer DocGen\'s citation as this repo\'s)');
+  if (read('README.md').includes("This is DocGen's own README.")) left.push("README.md (DocGen's README, with its citation and funding line)");
+  if (left.length) note('Hub identity', `still DocGen's: ${left.join('; ')}`, 'rm CITATION.cff and replace README.md with skills/docgen-setup/templates/HUB-README.md (keep LICENSE)');
+  else ok('Hub identity', "own README, no DocGen citation");
 }
 
 // Token (presence only — never print it)

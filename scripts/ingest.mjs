@@ -20,7 +20,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { loadConfig, loadMapping, parseRepoRef, parseOwnerRef, describeSource, DOCS_DIR, APIS_DIR, GEN_STATIC_DIR, MANIFEST_PATH, ROOT } from './lib/config.mjs';
+import { loadConfig, loadMapping, parseRepoRef, parseOwnerRef, describeSource, gitOriginRepo, DOCS_DIR, APIS_DIR, GEN_STATIC_DIR, MANIFEST_PATH, ROOT } from './lib/config.mjs';
 import { GitHub } from './lib/github.mjs';
 import { buildPages, makeBuildSafe, overviewOnlyReason } from './lib/markdown.mjs';
 import { redactSecrets } from './lib/secrets.mjs';
@@ -111,7 +111,9 @@ async function pool(items, size, fn) {
 // Union of: every public repo of each owner (filtered) + each explicitly listed repo.
 // Explicit repos skip the fork/archived/include filters — the user asked for them by name.
 async function selectRepos(gh, source) {
-  const self = parseRepoRef(process.env.GITHUB_REPOSITORY);
+  // The hub's own repo is never a project: CI knows it from GITHUB_REPOSITORY, local runs
+  // from the clone's origin remote, so a local preview matches what CI deploys.
+  const self = parseRepoRef(process.env.GITHUB_REPOSITORY) || gitOriginRepo();
   const isSelf = (r) => self && r.full_name.toLowerCase() === `${self.owner}/${self.name}`.toLowerCase();
   const byName = new Map();
   const add = (r) => byName.set(r.full_name.toLowerCase(), r);
@@ -331,6 +333,12 @@ function writeRepo(entry, cfg) {
     const dir = v.folder ? path.join(repoDir, v.folder) : repoDir;
     fs.mkdirSync(dir, { recursive: true });
     const tags = tagsFor(repo, b.readmeTags, cfg);
+    // Tags go on every page of the latest version (or the only version): a tag page then
+    // lists "<Project>", "<Project>: Tutorials",
+    // "<Project>: How-to guides"… grouped by project. Older releases and API pages carry
+    // no tags, so a project never shows up twice for the same page kind.
+    const tagged = Boolean(v.latest);
+    const overviewLabel = v.folder ? `Overview · ${versionLabel(v)}` : 'Overview';
     const docBase = [repo.folder, v.folder].filter(Boolean).join('/');
     const suffix = v.folder ? ` (${v.label})` : '';
     const editable = !v.folder || v.next;
@@ -338,12 +346,15 @@ function writeRepo(entry, cfg) {
     const apis = (b.apis || []).map((a) => ({ ...a, docBase: [repo.folder, v.folder, multi ? a.slug : null].filter(Boolean).join('/') }));
     for (const p of b.pages) {
       const isOverview = p.bucket === 'overview';
+      const title = isOverview ? `${b.title}${suffix}` : `${b.title}${suffix}: ${p.label}`;
       const fm = frontmatter({
-        title: isOverview ? `${b.title}${suffix}` : `${b.title}${suffix}: ${p.label}`,
-        sidebar_label: p.label,
+        title,
+        sidebar_label: isOverview ? overviewLabel : p.label,
+        // Previous/Next buttons name the project too, not just "Tutorials".
+        pagination_label: isOverview ? `${title}: Overview` : title,
         sidebar_position: p.position,
         description: isOverview ? b.description : `${p.label} for ${b.title}${suffix}. ${b.description}`.slice(0, 300),
-        tags,
+        tags: tagged ? tags : null,
         keywords: [repo.name, ...(repo.topics || [])].slice(0, 12),
         custom_edit_url: editable && b.readmePath ? `https://github.com/${repo.full_name}/edit/${repo.default_branch}/${b.readmePath}` : null,
         docgen_repo: repo.full_name,
@@ -361,13 +372,12 @@ function writeRepo(entry, cfg) {
       fs.writeFileSync(path.join(dir, p.file), fm + p.body + apiSection + provenance);
     }
     if (v.folder) {
-      const label = v.next ? v.label : v.latest ? `${v.label} (latest)` : v.label;
       fs.writeFileSync(
         path.join(dir, '_category_.json'),
-        JSON.stringify({ label, position: built.indexOf(b) + 1, collapsed: !v.latest, link: { type: 'doc', id: `${docBase}/overview` } }, null, 2) + '\n',
+        JSON.stringify({ label: overviewLabel, position: built.indexOf(b) + 1, collapsed: !v.latest, link: { type: 'doc', id: `${docBase}/overview` } }, null, 2) + '\n',
       );
     }
-    writeApis(repo, b, apis, suffix, tags, cfg, record);
+    writeApis(repo, b, apis, suffix, cfg, record);
     record.versions.push({
       label: v.label,
       folder: v.folder,
@@ -397,14 +407,19 @@ function writeRepo(entry, cfg) {
   return record;
 }
 
-function writeApis(repo, b, apis, suffix, tags, cfg, record) {
+// "v2.1.0 (latest)", "v1.4.2", "main (unreleased)".
+function versionLabel(v) {
+  return v.latest && !v.next ? `${v.label} (latest)` : v.label;
+}
+
+// API pages carry no tags: tags live on the project's latest-version docs pages (see writeRepo).
+function writeApis(repo, b, apis, suffix, cfg, record) {
   if (!apis.length) return;
   const v = b.version;
   const vdir = path.join(OUT.apis, repo.folder, v.folder || '');
   fs.mkdirSync(vdir, { recursive: true });
   if (v.folder) {
-    const label = v.next ? v.label : v.latest ? `${v.label} (latest)` : v.label;
-    fs.writeFileSync(path.join(vdir, '_category_.json'), JSON.stringify({ label, position: v.position ?? 1, collapsed: !v.latest }, null, 2) + '\n');
+    fs.writeFileSync(path.join(vdir, '_category_.json'), JSON.stringify({ label: versionLabel(v), position: v.position ?? 1, collapsed: !v.latest }, null, 2) + '\n');
   }
   for (const a of apis) {
     const dir = path.join(OUT.apis, a.docBase);
@@ -418,7 +433,6 @@ function writeApis(repo, b, apis, suffix, tags, cfg, record) {
     const rawUrl = `https://raw.githubusercontent.com/${repo.full_name}/${encodeURIComponent(ref)}/${a.path}`;
     const desc = (a.spec.info?.description || `${a.title} — HTTP API of ${repo.full_name}.`).replace(/\s+/g, ' ').slice(0, 250);
     const common = {
-      tags: [...tags, 'API'],
       keywords: [repo.name, 'api', 'openapi', ...(repo.topics || [])].slice(0, 12),
       docgen_repo: repo.full_name,
       docgen_ref: v.ref,

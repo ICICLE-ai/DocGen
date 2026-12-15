@@ -49,13 +49,14 @@ classifies ordinary sections by name), but the template gives the author control
 
 ## Finish
 
-End with a short summary: sections moved, sections added, anything left for the user, and
-AI usage only if your tool shows exact figures (never estimated); otherwise name the
-command where the user can check it (see AGENTS.md, "Run summary").
+End with a short summary: sections moved, sections added, and anything left for the user.
 
 ## Do not
 
 - Delete content the user did not ask to delete (move it instead).
+- Fill Citation, References, Acknowledgements or funding lines from anything other than
+  this repo or the user. Never copy DocGen's own citation, authors or funding line (or any
+  other project's) into it. Leave the template comment if there is nothing to put there.
 - Add secrets, internal hostnames or personal emails (DocGen redacts credential
   patterns, but do not rely on that).
 - Touch files other than `README.md` unless asked.

@@ -56,6 +56,8 @@ to `main` makes GitHub Actions rebuild and deploy it to GitHub Pages.
 | `site/src/components/ApiExplorer.js` | Interactive OpenAPI explorer (Redoc, pinned + SRI) |
 | `site/docs/`, `site/apis/`, `site/.docgen/`, `site/build/` | **Generated**, gitignored, rebuilt locally and in CI |
 | `skills/` | Agent skills (see below) |
+| `CITATION.cff`, `README.md` | **DocGen's own** (citation, authors, funding). Not carried into hubs: see rule 11 |
+| `skills/docgen-setup/templates/HUB-README.md` | The README a new hub gets instead (credits DocGen under *Acknowledgements*) |
 | `.github/workflows/ci.yml` | Template repo only: `npm test` + sample hub build on PRs; the required `test` check of the `main` ruleset (set in repo settings, see README) |
 | `.github/dependabot.yml` | Weekly npm / Actions update PRs (majors ignored) |
 | `.github/workflows/deploy.yml` | CI on push to `main` only: gate (skips in the template repo or while the config has the `YOUR-` placeholder) → ingest → build → check → scan → deploy |
@@ -112,7 +114,6 @@ DocGen run summary · <skill>
 - Overview only: <repo>: <short reason>   (one line per repo; "none" if every repo has a Diátaxis page)
 - GitHub API: <calls> calls used, <remaining> left this hour (from the ingest "done:" line)
 - Checks:     tests <pass/fail> · links <ok/broken> · leak scan <clean/findings>
-- AI usage:   <exact figures from your tool>, or "not visible to the agent: see <command>"
 - Files:      <changed files, or "none">
 - Pushed:     no, waiting for your approval / yes, <commit> → Actions run
 - Next:       <one step>
@@ -121,12 +122,7 @@ DocGen run summary · <skill>
 Rules for the summary:
 - Take numbers from command output (`ingest`, `check`, `scan`, `npm test`). Never estimate
   or round them.
-- **AI usage (tokens, cost):** report it only if your tool shows you exact figures for this
-  session. Most agents can't see their own token count. Then don't guess; write "not
-  visible to the agent" and name where the user can see it: Claude Code `/cost` (API)
-  or `/usage` (plans), Codex CLI `/status`, Gemini CLI `/stats`, Cursor and GitHub
-  Copilot in their account's usage page. A made-up number is worse than none.
-- The summary must not contain tokens, secrets or environment variable values.
+- The summary must not contain access tokens, secrets or environment variable values.
 - **Overview only:** list every repo whose README produced no Tutorials, How-to, Reference
   or Explanation page. Start from the reason `npm run sections` prints (no headings, only
   an intro, unclassified sections, sections too short, or only "about the project"
@@ -176,6 +172,14 @@ Rules for the summary:
    in `ApiExplorer.js`, update its SRI hash too.
 9. Don't use another organization's logo or name as branding unless the user owns it.
 10. Edit narrowly; run `npm test` after engine changes.
+11. **DocGen's own identity stays DocGen's.** In a hub (any copy that isn't
+    `ICICLE-ai/DocGen`), never reuse DocGen's citation (`CITATION.cff`, BibTeX), its
+    author, NSF/ICICLE funding line, `Tags:` line or logo in the user's README,
+    config, footer, mapping or source READMEs. `docgen-setup` deletes `CITATION.cff` and
+    replaces `README.md` with the hub template. Credit DocGen instead: keep `LICENSE`
+    (MIT notice) unchanged, keep the hub README's *Acknowledgements* line and the footer's
+    "Generated with DocGen" link. Citations, acknowledgements and references in a source
+    README come only from that repo or from the user.
 
 ## Gotchas
 
@@ -202,3 +206,7 @@ Rules for the summary:
   `npm audit`, a full `npm run site` and `npm start`.
 - Ingest writes to `site/.docgen/staging/` and swaps it in at the end; never write
   directly into `site/docs/` or `site/apis/` from the writers (use `OUT`).
+- Tags are written on every docs page of a project's latest version (Overview, Tutorials, How-to,
+  Reference, Explanation), not on older releases or API pages. Titles are `<Project>: <Kind>`
+  (and `pagination_label` the same), so a tag page groups each project's pages by name.
+  Versioned Overviews are labelled `Overview · <version>`. Keep both when editing `writeRepo`.

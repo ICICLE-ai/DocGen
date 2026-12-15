@@ -105,4 +105,4 @@ Live URL, workflow run status, and the checklist result. Never force-push or rew
 history without being asked.
 
 End with the **run summary** from AGENTS.md ("Run summary"): exact numbers from command
-output, and AI usage only if your tool shows it (never estimated).
+output, never estimated.

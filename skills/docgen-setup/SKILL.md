@@ -68,6 +68,25 @@ Never clone into a non-empty folder or overwrite existing files. If `<name>` exi
 ask for another name. From now on, work in the new folder: it contains `AGENTS.md` and
 all DocGen skills under `skills/`.
 
+### Make the copy the user's own (always, right after creating it)
+
+The copy still carries DocGen's own identity files. They describe DocGen, not this hub:
+
+```bash
+rm CITATION.cff     # DocGen's citation; GitHub would show it as THIS repo's "Cite this repository"
+```
+
+- Replace `README.md` with `skills/docgen-setup/templates/HUB-README.md`. Fill the
+  placeholders after step 3e, with the user's answers only. Keep its **Acknowledgements**
+  section, which credits DocGen.
+- **Keep `LICENSE` unchanged.** The engine is MIT, and its copyright notice must stay with
+  it. The user's own documentation content is not covered by it.
+- Never carry DocGen's citation, authors, NSF/ICICLE funding line, `Tags:` line or logo into
+  the user's config, footer, README or source READMEs. A funding line in `site.footer` comes
+  only from the user.
+
+`npm run doctor` warns while DocGen's `CITATION.cff` or README is still in a hub.
+
 ## 2. Install dependencies
 
 ```bash
@@ -242,4 +261,4 @@ Tell the user what was configured, then continue with the `docgen-build` skill
 Do not commit or push here.
 
 End with the **run summary** from AGENTS.md ("Run summary"): exact numbers from command
-output, and AI usage only if your tool shows it (never estimated).
+output, never estimated.

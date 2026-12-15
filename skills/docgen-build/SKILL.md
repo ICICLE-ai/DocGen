@@ -138,4 +138,4 @@ check → scan and then deploys with the same config and committed mapping. It f
 READMEs fresh, so upstream edits made since your preview are included (usually none).
 
 End with the **run summary** from AGENTS.md ("Run summary"): exact numbers from command
-output, and AI usage only if your tool shows it (never estimated).
+output, never estimated.

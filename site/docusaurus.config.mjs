@@ -43,7 +43,7 @@ const built = new Date().toLocaleDateString('en-US', { year: 'numeric', month: '
 const copyright = [
   `© ${year} ${esc(cfg.site.copyrightHolder || hubName)}. All rights reserved.`,
   cfg.site.footer ? esc(cfg.site.footer) : null,
-  `<span class="footer__meta">Generated from GitHub with DocGen · last built ${built}</span>`,
+  `<span class="footer__meta">Generated from GitHub with <a href="https://github.com/ICICLE-ai/DocGen" target="_blank" rel="noopener noreferrer">DocGen</a> · last built ${built}</span>`,
 ]
   .filter(Boolean)
   .join('<br/>');

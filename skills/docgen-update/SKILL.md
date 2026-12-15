@@ -79,14 +79,16 @@ and then pushes on approval.
 
 Upgrade the engine without touching the user's choices.
 
-**User-owned (never overwrite):** `docgen.config.json`, `docgen.mapping.json`, `branding/`,
+**User-owned (never overwrite):** `README.md` (the hub's own README), `LICENSE`,
+`docgen.config.json`, `docgen.mapping.json`, `branding/`,
 `site/src/css/custom.css`, any added `site/src/pages/*` other than `index.js`, and any
 workflow changes the user made on purpose (ask).
 **Engine-owned (safe to update):** `scripts/`, `skills/`, `site/docusaurus.config.mjs`,
 `site/sidebars.mjs`, `site/sidebars-apis.mjs`, `site/src/plugins/`, `site/src/components/`, `site/src/pages/index.*`,
 `site/static/img/` (defaults), `docgen.schema.json`, `docgen.config.example.json`,
 `package.json`, `package-lock.json`, `.nvmrc`, `.github/workflows/deploy.yml`,
-`AGENTS.md`, `README.md`.
+`AGENTS.md`.
+**Never bring in:** DocGen's `README.md` and `CITATION.cff`. They describe DocGen, not this hub.
 
 1. Ask for the upstream DocGen repo URL (the template this site was made from), then:
    ```bash
@@ -102,7 +104,7 @@ workflow changes the user made on purpose (ask).
    git checkout upstream/main -- scripts skills site/docusaurus.config.mjs site/sidebars.mjs site/sidebars-apis.mjs \
      site/src/plugins site/src/components site/src/pages/index.js site/src/pages/index.module.css site/static/img \
      docgen.schema.json docgen.config.example.json package.json package-lock.json .nvmrc \
-     AGENTS.md README.md .github/workflows/deploy.yml
+     AGENTS.md .github/workflows/deploy.yml
    ```
    If the user customised one of these (`git diff upstream/main -- <file>` before
    checking it out shows their changes), merge by hand and keep their intent.
@@ -122,4 +124,4 @@ Always finish with: what changed, build and scan results, whether it is live or 
 for CI, and the next step.
 
 End with the **run summary** from AGENTS.md ("Run summary"): exact numbers from command
-output, and AI usage only if your tool shows it (never estimated).
+output, never estimated.
